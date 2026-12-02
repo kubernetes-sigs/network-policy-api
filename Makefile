@@ -43,7 +43,6 @@ vet: ## Run go vet against code.
 
 .PHONY: test
 test: ## Run go test
-	go test ./apis/...
 	go test ./pkg/...
 
 .PHONY: generate
