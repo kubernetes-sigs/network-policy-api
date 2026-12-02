@@ -42,6 +42,9 @@ import (
 var (
 	globals struct {
 		k8sClient client.Client
+		// crdChannel is the value of the channel annotation on the
+		// installed ClusterNetworkPolicy CRD ("standard" or "experimental").
+		crdChannel string
 	}
 
 	watchDir    = flag.String("watch", "", "directory to continuously watch for yaml files to test the CRDs")
@@ -59,6 +62,11 @@ Each test case takes its name from the name of the resource being
 instantiated.
 
  - pkg/crdtest/testdata/{valid, invalid}
+
+Every invalid test case must declare the validation error it expects with
+a "# expectedError: <substring>" comment; the test fails if the API server
+rejects the object for a different reason. Test cases named
+*.experimental.yaml are only run against the experimental CRDs.
 
 # Running
 
@@ -201,6 +209,27 @@ func ignorePath(path string) bool {
 	return false
 }
 
+const (
+	cnpCRDName        = "clusternetworkpolicies.policy.networking.k8s.io"
+	channelAnnotation = "policy.networking.k8s.io/channel"
+)
+
+// getCRDChannel returns the release channel ("standard" or "experimental")
+// of the installed ClusterNetworkPolicy CRD.
+func getCRDChannel(c client.Client) (string, error) {
+	crd := &unstructured.Unstructured{}
+	crd.SetAPIVersion("apiextensions.k8s.io/v1")
+	crd.SetKind("CustomResourceDefinition")
+	if err := c.Get(context.Background(), client.ObjectKey{Name: cnpCRDName}, crd); err != nil {
+		return "", err
+	}
+	channel := crd.GetAnnotations()[channelAnnotation]
+	if channel == "" {
+		return "", fmt.Errorf("CRD %s has no %s annotation", cnpCRDName, channelAnnotation)
+	}
+	return channel, nil
+}
+
 func TestMain(m *testing.M) {
 	klog.InitFlags(nil)
 
@@ -280,6 +309,12 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		panic(fmt.Sprintf("Failed to get restConfig from BuildConfigFromFlags: %v", err))
 	}
+
+	globals.crdChannel, err = getCRDChannel(globals.k8sClient)
+	if err != nil {
+		panic(fmt.Sprintf("Failed to determine the CRD channel: %v", err))
+	}
+	klog.Infof("Testing against %q CRDs", globals.crdChannel)
 
 	if *watchDir != "" {
 		watchAndTest(*watchDir)
