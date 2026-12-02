@@ -1,0 +1,44 @@
+name: crd-validation
+
+on:
+  push:
+    branches:
+      - 'main'
+      - 'release*'
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - 'main'
+      - 'release*'
+  workflow_dispatch:
+
+env:
+  GO_VERSION: "1.26.6"
+
+permissions:
+  contents: read
+
+jobs:
+  crd-validation:
+    name: CRD Validation Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - name: Check out code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5
+
+    - name: Set up Go
+      uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      with:
+        go-version: ${{ env.GO_VERSION }}
+
+    # Runs the CRD validation tests (pkg/crdtest). They are integration tests:
+    # they use envtest to start a real kube-apiserver and etcd, install the
+    # generated CRDs, and check that example objects are accepted or rejected
+    # by the CRD schema and CEL rules. They run twice, once against the
+    # standard and once against the experimental CRDs, since the two channels
+    # are generated separately and can regress independently (see the `test`
+    # target in the Makefile).
+    - name: Run CRD validation tests
+      run: make test

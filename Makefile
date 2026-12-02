@@ -41,9 +41,18 @@ fmt: ## Run go fmt against code.
 vet: ## Run go vet against code.
 	go vet ./...
 
+# pkg/crdtest (the CRD validation tests) runs twice:
+#  1. As part of `go test ./pkg/...`, against the standard CRDs (its default).
+#  2. Explicitly below, against the experimental CRDs.
+# The standard and experimental CRDs are separate generated files (see
+# pkg/generator): experimental fields and validations are stripped from the
+# standard channel. A change can therefore break validation in one channel
+# but not the other, so both must be tested. Test cases named
+# *.experimental.yaml are skipped on the standard run.
 .PHONY: test
 test: ## Run go test
-	go test ./pkg/...
+	go test -v ./pkg/...
+	go test -v -count=1 ./pkg/crdtest -args -crdDir=../../config/crd/experimental
 
 .PHONY: generate
 generate: ## Generate the code from the API definitions.
