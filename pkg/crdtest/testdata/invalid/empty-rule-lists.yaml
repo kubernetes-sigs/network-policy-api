@@ -1,0 +1,12 @@
+# expectedError: at least one ingress or egress rule must be specified
+apiVersion: policy.networking.k8s.io/v1beta1
+kind: ClusterNetworkPolicy
+metadata:
+  name: empty-rule-lists
+spec:
+  tier: Admin
+  priority: 10
+  subject:
+    namespaces: {}
+  ingress: []
+  egress: []
