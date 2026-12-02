@@ -26,6 +26,7 @@ import (
 // with apply.
 //
 // ClusterNetworkPolicySpec defines the desired state of ClusterNetworkPolicy.
+// At least one ingress or egress rule must be specified.
 type ClusterNetworkPolicySpecApplyConfiguration struct {
 	// Tier is used as the top-level grouping for network policy prioritization.
 	//

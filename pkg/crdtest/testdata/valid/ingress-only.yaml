@@ -1,0 +1,14 @@
+apiVersion: policy.networking.k8s.io/v1beta1
+kind: ClusterNetworkPolicy
+metadata:
+  name: ingress-only
+spec:
+  tier: Admin
+  priority: 10
+  subject:
+    namespaces: {}
+  ingress:
+    - name: deny-all
+      action: Deny
+      from:
+        - namespaces: {}
