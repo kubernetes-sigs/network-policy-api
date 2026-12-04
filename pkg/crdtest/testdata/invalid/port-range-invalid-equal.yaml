@@ -1,4 +1,4 @@
-# Invalid: The start port must be strictly less than the end port (start == end is invalid).
+# expectedError: Start port must be less than End port
 apiVersion: policy.networking.k8s.io/v1alpha2
 kind: ClusterNetworkPolicy
 metadata:

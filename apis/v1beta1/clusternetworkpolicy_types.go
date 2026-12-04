@@ -59,6 +59,9 @@ type ClusterNetworkPolicyList struct {
 }
 
 // ClusterNetworkPolicySpec defines the desired state of ClusterNetworkPolicy.
+// At least one ingress or egress rule must be specified.
+//
+// +kubebuilder:validation:XValidation:rule="(has(self.ingress) && size(self.ingress) > 0) || (has(self.egress) && size(self.egress) > 0)",message="at least one ingress or egress rule must be specified"
 type ClusterNetworkPolicySpec struct {
 	// Tier is used as the top-level grouping for network policy prioritization.
 	//
