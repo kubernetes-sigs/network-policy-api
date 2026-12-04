@@ -1,3 +1,4 @@
+# expectedError: spec.ingress[0].action: Unsupported value: "Invalid"
 apiVersion: policy.networking.k8s.io/v1alpha2
 kind: ClusterNetworkPolicy
 metadata:

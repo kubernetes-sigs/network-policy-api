@@ -1,4 +1,4 @@
-# Invalid: destinationNamedPort cannot be used in combination with network (CIDR) egress peers.
+# expectedError: networks/nodes/domainNames peer cannot be set with namedPorts
 apiVersion: policy.networking.k8s.io/v1alpha2
 kind: ClusterNetworkPolicy
 metadata:
