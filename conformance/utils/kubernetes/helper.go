@@ -30,6 +30,14 @@ var (
 	numStatufulSetReplicas int32 = 2
 )
 
+const (
+	// connectInterruptedError is reported by agnhost as "OTHER: operation already in progress" when a blocking
+	// SCTP connect is interrupted and restarted while the handshake is still pending. It is returned before
+	// the request timeout expires, so it tells neither that the connection was dropped nor that it succeeded.
+	connectInterruptedError   = "operation already in progress"
+	inconclusiveProbeAttempts = 3
+)
+
 // RunCommandFromPod is a utility function that runs kubectl exec command on the Pod specified and returns the result.
 func RunCommandFromPod(client k8sclient.Interface, kubeConfig *rest.Config, podNamespace, podName string, cmd []string) (stdout string, stderr string, err error) {
 	// TODO(dyanngg): find a better way to derive container name
@@ -88,9 +96,15 @@ func doPokeServer(t *testing.T, client k8sclient.Interface, kubeConfig *rest.Con
 		protocolArg,
 		ipPortArg), " ")
 
-	stdout, stderr, err := RunCommandFromPod(client, kubeConfig, clientNamespace, clientPod, connectCommand)
-	// TODO(tssurya): See if we need to add a wait&retry mechanism to test connectivity
-	// See https://github.com/kubernetes-sigs/network-policy-api/issues/108 for details.
+	var stdout, stderr string
+	var err error
+	for attempt := 0; attempt < inconclusiveProbeAttempts; attempt++ {
+		stdout, stderr, err = RunCommandFromPod(client, kubeConfig, clientNamespace, clientPod, connectCommand)
+		if !strings.Contains(stderr, connectInterruptedError) {
+			break
+		}
+		t.Logf("Inconclusive probe from %s/%s to %s, retrying. stderr: %v", clientNamespace, clientPod, targetHost, stderr)
+	}
 	if err != nil && stderr == "" {
 		// If err != nil and stderr == "", then it means this probe failed because of the command instead of connectivity.
 		t.Logf("FAILED to execute command %s on pod %s/%s: %v", connectCommand, clientNamespace, clientPod, err.Error())
