@@ -121,8 +121,11 @@ The `result` field summarizes each support level:
   skipped. `summary` names the skipped required tests.
 
 The optional tests of a profile are listed in its `OptionalTests` field in
-[`conformance_profiles.go`](../utils/suite/conformance_profiles.go); skipping
-any other test (via the suite's `SkipTests` option) makes the result a failure.
+[`conformance_profiles.go`](../utils/suite/conformance_profiles.go). Tests are
+skipped with the `--skip-tests` flag, which takes a comma-separated list of
+test short names (or with the suite's `SkipTests` option when the suite is
+run from Go code); skipping any test that is not optional makes the result a
+failure.
 
 ## Submitting a report
 

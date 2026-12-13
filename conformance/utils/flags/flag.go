@@ -29,6 +29,7 @@ var (
 	SupportedFeatures          = flag.String("supported-features", "", "Supported features included in conformance tests suites")
 	ExemptFeatures             = flag.String("exempt-features", "", "Exempt Features excluded from conformance tests suites")
 	EnableAllSupportedFeatures = flag.Bool("all-features", false, "Whether to enable all supported features for conformance tests")
+	SkipTests                  = flag.String("skip-tests", "", "Comma-separated list of tests to skip")
 )
 
 // Required for Conformance Profiles

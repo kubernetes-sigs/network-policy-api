@@ -164,6 +164,11 @@ The authoritative feature list lives in [`features.go`][features].
   in place after the run, which is useful for inspecting cluster state after
   a failure.
 * `--debug` enables debug logging.
+* `--skip-tests` takes a comma-separated list of test short names and does
+  not run those tests. In a [conformance profile](#conformance-profiles) run
+  the skipped tests are recorded in the report, and skipping a test that the
+  profile does not mark as optional makes the result a failure (see
+  [Conformance Reports](#conformance-reports)).
 
 The full set of flags is defined in [`flags.go`][cflags].
 
@@ -251,7 +256,10 @@ standard tests run, and the report contains just the `standard` section.
 Failing a test, or skipping a test that the profile does not mark as optional,
 means the implementation is not conformant at that support level, and its
 `result` is `failure`. The tests a profile allows to be skipped are listed in
-its `OptionalTests` field in [`conformance_profiles.go`][profiles].
+its `OptionalTests` field in [`conformance_profiles.go`][profiles]. To skip an
+optional test that the implementation does not support, pass its short name
+with `--skip-tests`; the report then lists it under `skippedTests`. An
+optional test that is run must still pass.
 
 To submit a report, open a pull request adding the generated YAML under
 [`conformance/reports`][reports-dir] as

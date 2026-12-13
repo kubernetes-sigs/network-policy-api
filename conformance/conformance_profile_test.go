@@ -42,6 +42,7 @@ var (
 	clientSet           kubernetes.Interface
 	supportedFeatures   sets.Set[suite.SupportedFeature]
 	exemptFeatures      sets.Set[suite.SupportedFeature]
+	skipTests           []string
 	implementation      *confv1a1.Implementation
 	conformanceProfiles sets.Set[suite.ConformanceProfileName]
 )
@@ -81,6 +82,7 @@ func TestConformanceProfiles(t *testing.T) {
 	// standard conformance flags
 	supportedFeatures = suite.ParseSupportedFeatures(*flags.SupportedFeatures)
 	exemptFeatures = suite.ParseSupportedFeatures(*flags.ExemptFeatures)
+	skipTests = suite.ParseSkipTests(*flags.SkipTests)
 
 	// conformance profile flags
 	conformanceProfiles = suite.ParseConformanceProfiles(*flags.ConformanceProfiles)
@@ -106,8 +108,8 @@ func TestConformanceProfiles(t *testing.T) {
 }
 
 func testConformance(t *testing.T) {
-	t.Logf("Running conformance profile tests with cleanup: %t\n debug: %t\n enable all features: %t \n supported features: [%v]\n exempt features: [%v]\n conformance profiles: [%v]",
-		*flags.CleanupBaseResources, *flags.ShowDebug, *flags.EnableAllSupportedFeatures, *flags.SupportedFeatures, *flags.ExemptFeatures, *flags.ConformanceProfiles)
+	t.Logf("Running conformance profile tests with cleanup: %t\n debug: %t\n enable all features: %t \n supported features: [%v]\n exempt features: [%v]\n skip tests: [%v]\n conformance profiles: [%v]",
+		*flags.CleanupBaseResources, *flags.ShowDebug, *flags.EnableAllSupportedFeatures, *flags.SupportedFeatures, *flags.ExemptFeatures, *flags.SkipTests, *flags.ConformanceProfiles)
 
 	cSuite, err := suite.NewConformanceProfileTestSuite(
 		suite.ConformanceProfileOptions{
@@ -120,6 +122,7 @@ func testConformance(t *testing.T) {
 				SupportedFeatures:          supportedFeatures,
 				ExemptFeatures:             exemptFeatures,
 				EnableAllSupportedFeatures: *flags.EnableAllSupportedFeatures,
+				SkipTests:                  skipTests,
 			},
 			Implementation:      *implementation,
 			ConformanceProfiles: conformanceProfiles,
