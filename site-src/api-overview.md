@@ -48,7 +48,7 @@ selected by the ClusterNetworkPolicy, as opposed to what NetworkPolicy rules imp
 ClusterNetworkPolicy is logically enforced outside the Pod network namespace. This determines how policy applies to "hairpin" traffic that a Pod sends to itself:
 - A Pod connecting directly to its own Pod IP is never subject to ClusterNetworkPolicy enforcement.
 - For a Pod connecting to a Service IP that load-balances back to itself, the **preferred behavior** is that such traffic is subject to ClusterNetworkPolicy enforcement.
-- To accommodate existing dataplanes (e.g., socket-level load balancers), service hairpin enforcement is **not required for conformance in Beta**. The API reserves the right to mandate this behavior in a future release.
+- To accommodate existing dataplanes (e.g., socket-level load balancers), service hairpin enforcement is **not required for conformance in Beta**. The API reserves the right to mandate this behavior in a future release. The conformance test for it, `CNPAdminTierServiceHairpin`, is therefore [optional](conformance.md#conformance-reports).
 
 ## The ClusterNetworkPolicy Resource
 

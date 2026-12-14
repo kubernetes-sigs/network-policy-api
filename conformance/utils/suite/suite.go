@@ -237,3 +237,12 @@ func ParseSupportedFeatures(f string) sets.Set[SupportedFeature] {
 	}
 	return res
 }
+
+// ParseSkipTests parses flag arguments and converts the string to
+// []string containing the short names of the tests to be skipped.
+func ParseSkipTests(t string) []string {
+	if t == "" {
+		return nil
+	}
+	return strings.Split(t, ",")
+}

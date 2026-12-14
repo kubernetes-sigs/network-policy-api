@@ -63,7 +63,12 @@ var (
 			SupportClusterNetworkPolicyNamedPorts,
 			SupportClusterNetworkPolicyEgressNodePeers,
 		),
-		OptionalTests: sets.New[string](),
+		OptionalTests: sets.New(
+			// Enforcing policy on a pod that connects to itself through a
+			// Service is the preferred behavior, but it is not required for
+			// conformance.
+			"CNPAdminTierServiceHairpin",
+		),
 	}
 )
 

@@ -156,6 +156,18 @@ func GetPod(t *testing.T, c client.Client, namespace string, name string, timeou
 	return pod
 }
 
+func GetService(t *testing.T, c client.Client, namespace string, name string, timeout time.Duration) *v1.Service {
+	service := &v1.Service{}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	err := c.Get(ctx, client.ObjectKey{
+		Namespace: namespace,
+		Name:      name,
+	}, service)
+	require.NoErrorf(t, err, "unable to fetch service %s/%s", namespace, name)
+	return service
+}
+
 func GetNamespace(t *testing.T, c client.Client, name string, timeout time.Duration) *v1.Namespace {
 	namespace := &v1.Namespace{}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
