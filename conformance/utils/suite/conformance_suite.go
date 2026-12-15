@@ -250,10 +250,10 @@ func ParseImplementation(org, project, url, version, contact, addInfo string) (*
 	if addInfo == "" {
 		return nil, errors.New("implementation's CI integration used to generate the report cannot be empty")
 	}
-	contacts := strings.SplitN(contact, ",", -1)
-	if len(contacts) == 0 {
+	if contact == "" {
 		return nil, errors.New("implementation's contact can not be empty")
 	}
+	contacts := strings.SplitN(contact, ",", -1)
 
 	// TODO: add data validation https://github.com/kubernetes-sigs/gateway-api/issues/2178
 	// This is also relevant to network-policy-api usage of gateway-api's conformance profile feature

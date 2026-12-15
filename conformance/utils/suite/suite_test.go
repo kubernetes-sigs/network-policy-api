@@ -46,3 +46,18 @@ func TestParseSupportedFeatures(t *testing.T) {
 		}
 	}
 }
+
+func TestParseImplementationEmptyContact(t *testing.T) {
+	impl, err := ParseImplementation("org", "project", "https://example.com", "v1", "", "info")
+	if err == nil {
+		t.Fatalf("expected error for empty contact, got nil (implementation: %+v)", impl)
+	}
+
+	impl, err = ParseImplementation("org", "project", "https://example.com", "v1", "a,b", "info")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !reflect.DeepEqual(impl.Contact, []string{"a", "b"}) {
+		t.Errorf("expected contacts [a b], got %v", impl.Contact)
+	}
+}
